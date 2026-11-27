@@ -1243,6 +1243,7 @@ describe("selection toolbar requests", () => {
   it("binds keys only for the enabled actions that have one", async () => {
     const config = cloneConfig(DEFAULT_CONFIG)
     config.selectionToolbar.builtInActions.dictionary.enabled = false
+    config.selectionToolbar.builtInActions.sentenceAnalysis.enabled = true
     const { shortcut: _shortcut, ...withoutKey } = DEFAULT_DICTIONARY_ACTION
     config.selectionToolbar.customActions = [
       { ...withoutKey, id: "custom-with-key", name: "With key", shortcut: "Alt+Shift+K" },

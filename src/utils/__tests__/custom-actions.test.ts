@@ -57,12 +57,12 @@ describe("selection toolbar built-in actions", () => {
     expect(action?.layout).toContain("default-sentence-analysis-annotations")
   })
 
-  it("resolves the built-in Improve Writing, on by default, from its stored state", () => {
+  it("resolves the built-in Improve Writing, off by default, from its stored state", () => {
     const selectionToolbar = cloneSelectionToolbar()
     const action = findSelectionToolbarAction(selectionToolbar, "default-improve-writing")
     expect(action).toMatchObject({
       id: "default-improve-writing",
-      enabled: true,
+      enabled: false,
       providerId: DEFAULT_CONFIG.selectionToolbar.builtInActions.improveWriting.providerId,
       icon: "streamline-color:ai-edit-spark-flat",
     })
@@ -302,6 +302,7 @@ describe("selection toolbar built-in actions", () => {
 describe("subtitle word lookup action", () => {
   function configWith(wordLookupActionId: string) {
     const config = structuredClone(DEFAULT_CONFIG)
+    config.selectionToolbar.builtInActions.sentenceAnalysis.enabled = true
     config.videoSubtitles.wordLookupActionId = wordLookupActionId
     return config
   }

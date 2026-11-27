@@ -77,6 +77,7 @@ describe("SubtitleWordTokens", () => {
 
   it("runs the action picked in settings", () => {
     const config = structuredClone(DEFAULT_CONFIG)
+    config.selectionToolbar.builtInActions.sentenceAnalysis.enabled = true
     config.videoSubtitles.wordLookupActionId = "default-sentence-analysis"
     subtitlesStore.set(configAtom, config)
     const words = renderLine()

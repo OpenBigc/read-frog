@@ -41,6 +41,12 @@ interface SelectionCustomActionPendingOpenRequest {
 
 interface SelectionCustomActionContextValue {
   openToolbarCustomAction: (actionId: string, triggerElement: HTMLElement | null) => void
+  // Runs an action on a selection the moment it is made.
+  openSelectionCustomAction: (
+    actionId: string,
+    session: SelectionSession,
+    anchor: { x: number; y: number },
+  ) => void
 }
 
 const SelectionCustomActionContext = createContext<SelectionCustomActionContextValue | null>(null)
@@ -173,6 +179,18 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
     [context, openActionRequest, selection, selectionSession],
   )
 
+  const openSelectionCustomAction = useCallback(
+    (actionId: string, session: SelectionSession, selectionAnchor: { x: number; y: number }) => {
+      openActionRequest({
+        actionId,
+        anchor: selectionAnchor,
+        session,
+        surface: ANALYTICS_SURFACE.SELECTION_TOOLBAR,
+      })
+    },
+    [openActionRequest],
+  )
+
   const openContextMenuCustomAction = useCallback(
     (actionId: string) => {
       const action = findSelectionToolbarAction(selectionToolbarConfig, actionId)
@@ -256,8 +274,9 @@ export function SelectionCustomActionProvider({ children }: { children: ReactNod
   const contextValue = useMemo<SelectionCustomActionContextValue>(
     () => ({
       openToolbarCustomAction,
+      openSelectionCustomAction,
     }),
-    [openToolbarCustomAction],
+    [openSelectionCustomAction, openToolbarCustomAction],
   )
 
   return (

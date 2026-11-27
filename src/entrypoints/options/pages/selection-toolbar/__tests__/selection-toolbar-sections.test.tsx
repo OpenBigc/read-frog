@@ -78,13 +78,14 @@ describe("selection toolbar page sections", () => {
     )
     const [translate, speak] = screen.getAllByRole("switch")
 
+    // Speak starts off.
     fireEvent.click(speak!)
 
     expect(setSelectionToolbarMock).toHaveBeenCalledWith({
       ...selectionToolbar,
       features: {
         ...selectionToolbar.features,
-        speak: { ...selectionToolbar.features.speak, enabled: false },
+        speak: { ...selectionToolbar.features.speak, enabled: true },
       },
     })
     expect(translate).toBeChecked()

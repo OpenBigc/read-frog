@@ -57,7 +57,16 @@ function MenuRow() {
   )
 }
 
-function renderSpeech(store = createStore()) {
+// Speak is off by default.
+function createSpeakStore() {
+  const store = createStore()
+  const config = structuredClone(DEFAULT_CONFIG)
+  config.selectionToolbar.features.speak.enabled = true
+  store.set(configAtom, config)
+  return store
+}
+
+function renderSpeech(store = createSpeakStore()) {
   return render(
     <Provider store={store}>
       <TooltipProvider>
@@ -110,7 +119,7 @@ describe("SelectionSpeechProvider", () => {
 
   it("reads the selection aloud from its key, reported as a shortcut", () => {
     tts.isPlaying = false
-    const store = createStore()
+    const store = createSpeakStore()
     selectText(store, "Hello there")
     renderSpeech(store)
 

@@ -233,8 +233,10 @@ export const DEFAULT_CONFIG: Config = {
         providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         shortcut: DEFAULT_SELECTION_TRANSLATION_SHORTCUT_KEY,
       },
+      // Off: the translation and dictionary popovers each have their own
+      // play button.
       speak: {
-        enabled: true,
+        enabled: false,
         shortcut: DEFAULT_SELECTION_SPEAK_SHORTCUT_KEY,
       },
     },
@@ -245,12 +247,12 @@ export const DEFAULT_CONFIG: Config = {
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_DICTIONARY_ACTION_ID],
       },
       sentenceAnalysis: {
-        enabled: true,
+        enabled: false,
         providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_SENTENCE_ANALYSIS_ACTION_ID],
       },
       improveWriting: {
-        enabled: true,
+        enabled: false,
         providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         shortcut: BUILT_IN_ACTION_DEFAULT_SHORTCUTS[BUILT_IN_IMPROVE_WRITING_ACTION_ID],
       },
@@ -359,11 +361,11 @@ export function buildFreshDefaultConfig(): Config {
           providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         },
         sentenceAnalysis: {
-          enabled: true,
+          enabled: false,
           providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         },
         improveWriting: {
-          enabled: true,
+          enabled: false,
           providerId: DEFAULT_PROVIDER_CONFIG.deepseek.id,
         },
       },

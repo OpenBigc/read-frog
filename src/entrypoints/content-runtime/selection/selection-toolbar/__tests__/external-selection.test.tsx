@@ -1,31 +1,21 @@
 // @vitest-environment jsdom
 import type { EbookBridgeSelectionPayload } from "@read-frog/definitions"
-import { act, cleanup, render, waitFor } from "@testing-library/react"
+import { act, cleanup, render } from "@testing-library/react"
 import { atom, getDefaultStore } from "jotai"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   EXTERNAL_SELECTION_CLEAR_EVENT,
   EXTERNAL_SELECTION_OPEN_EVENT,
 } from "@/utils/constants/selection"
-import { isSelectionToolbarOpenAtom, selectionSessionAtom } from "../atoms"
+import { selectionSessionAtom } from "../atoms"
 import { SelectionToolbar } from "../index"
 
-// Mock child components
-vi.mock("../translate-button", () => ({
-  TranslateButton: () => null,
-}))
+const autoOpen = vi.hoisted(() =>
+  vi.fn<(session: { selectionSnapshot: { text: string } }, anchor: unknown) => void>(),
+)
 
-vi.mock("../speak-button", () => ({
-  SpeakButton: () => null,
-  SelectionSpeechProvider: ({ children }: { children: React.ReactNode }) => children,
-}))
-
-vi.mock("../pinned-items", () => ({
-  SelectionToolbarPinnedItems: () => null,
-}))
-
-vi.mock("../more-menu", () => ({
-  SelectionToolbarMoreMenu: () => <button type="button" data-testid="more-menu" />,
+vi.mock("../auto-open", () => ({
+  useSelectionAutoOpen: () => autoOpen,
 }))
 
 // Mock atoms
@@ -45,7 +35,7 @@ vi.mock("@/utils/atoms/config", async (importOriginal) => {
             providerId: "google-translate-default",
             shortcut: "Alt+T",
           },
-          speak: { enabled: true },
+          speak: { enabled: false },
         },
         customActions: [],
       }),
@@ -75,20 +65,11 @@ async function dispatchExternalClear() {
   })
 }
 
-function expectToolbarVisible() {
-  expect(document.querySelector(".absolute.z-2147483647")).toHaveClass("opacity-100")
-}
-
-function expectToolbarHidden() {
-  expect(document.querySelector(".absolute.z-2147483647")).toHaveClass("opacity-0")
-}
-
 describe("selectionToolbar - external selection source", () => {
   const store = getDefaultStore()
 
   beforeEach(() => {
     store.set(selectionSessionAtom, null)
-    store.set(isSelectionToolbarOpenAtom, false)
   })
 
   afterEach(() => {
@@ -96,13 +77,13 @@ describe("selectionToolbar - external selection source", () => {
     vi.clearAllMocks()
   })
 
-  it("shows the toolbar and builds a session from the external payload", async () => {
+  it("opens at the payload's anchor with a session built from the payload", async () => {
     render(<SelectionToolbar />)
 
     await dispatchExternalOpen(EXTERNAL_PAYLOAD)
-    await waitFor(expectToolbarVisible)
 
     const session = store.get(selectionSessionAtom)
+    expect(autoOpen).toHaveBeenCalledWith(session, EXTERNAL_PAYLOAD.anchor)
     expect(session?.selectionSnapshot.text).toBe(EXTERNAL_PAYLOAD.text)
     expect(session?.selectionSnapshot.ranges).toEqual([])
     expect(session?.contextSnapshot.paragraphs).toEqual(EXTERNAL_PAYLOAD.contextParagraphs)
@@ -113,46 +94,34 @@ describe("selectionToolbar - external selection source", () => {
     render(<SelectionToolbar />)
 
     await dispatchExternalOpen({ ...EXTERNAL_PAYLOAD, contextParagraphs: [] })
-    await waitFor(expectToolbarVisible)
 
     const session = store.get(selectionSessionAtom)
     expect(session?.contextSnapshot.paragraphs).toEqual([EXTERNAL_PAYLOAD.text])
     expect(session?.contextSnapshot.text).toBe(EXTERNAL_PAYLOAD.text)
   })
 
-  it("repositions repeated selections using top-frame viewport coordinates", async () => {
-    vi.spyOn(window, "scrollX", "get").mockReturnValue(100)
-    vi.spyOn(window, "scrollY", "get").mockReturnValue(200)
+  it("opens again for each repeated selection", async () => {
     render(<SelectionToolbar />)
 
     await dispatchExternalOpen(EXTERNAL_PAYLOAD)
-
-    const toolbar = document.querySelector<HTMLElement>(".absolute.z-2147483647")
-    await waitFor(() => {
-      expect(toolbar).toHaveStyle({ left: "240px", top: "158px" })
-    })
-
     await dispatchExternalOpen({
       ...EXTERNAL_PAYLOAD,
       requestId: "req-2",
+      text: "Another passage",
       anchor: { x: 80, y: 90 },
-      direction: "top-left",
     })
 
-    await waitFor(() => {
-      expect(toolbar).toHaveStyle({ left: "80px", top: "70px" })
-    })
+    expect(autoOpen).toHaveBeenCalledTimes(2)
+    expect(autoOpen.mock.calls[1]?.[0].selectionSnapshot.text).toBe("Another passage")
+    expect(autoOpen.mock.calls[1]?.[1]).toEqual({ x: 80, y: 90 })
   })
 
-  it("hides the toolbar and clears the session on the external clear event", async () => {
+  it("clears the session on the external clear event", async () => {
     render(<SelectionToolbar />)
 
     await dispatchExternalOpen(EXTERNAL_PAYLOAD)
-    await waitFor(expectToolbarVisible)
-
     await dispatchExternalClear()
 
-    expectToolbarHidden()
     expect(store.get(selectionSessionAtom)).toBeNull()
   })
 })

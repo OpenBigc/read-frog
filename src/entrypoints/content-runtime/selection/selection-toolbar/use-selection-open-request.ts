@@ -40,7 +40,8 @@ function getSelectionAnchorFromRange(rangeSnapshot: SelectionRangeSnapshot) {
   }
 }
 
-function getSelectionAnchor(session: SelectionSession | null) {
+// The bottom-right corner of the selection's last line, or null when it has no box.
+export function getSelectionAnchor(session: SelectionSession | null) {
   if (!session) {
     return null
   }

@@ -336,6 +336,8 @@ interface SelectionTranslationContextValue {
   // Opens the translation from the toolbar without its button (from the
   // toolbar's "more" menu), anchored where that button would be.
   openToolbarTranslation: (anchorElement: HTMLElement | null) => void
+  // Opens the translation of a selection the moment it is made.
+  openSelectionTranslation: (session: SelectionSession, anchor: { x: number; y: number }) => void
 }
 
 const SelectionTranslationContext = createContext<SelectionTranslationContextValue | null>(null)
@@ -823,6 +825,17 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     [openSelectionTranslationRequest, selectionSession],
   )
 
+  const openSelectionTranslation = useCallback(
+    (session: SelectionSession, selectionAnchor: { x: number; y: number }) => {
+      openSelectionTranslationRequest({
+        anchor: selectionAnchor,
+        session,
+        surface: ANALYTICS_SURFACE.SELECTION_TOOLBAR,
+      })
+    },
+    [openSelectionTranslationRequest],
+  )
+
   const openFromContextMenu = useCallback(() => {
     openSelectionTranslationRequest(resolveContextMenuRequest(), {
       showMissingSelectionToast: true,
@@ -857,8 +870,9 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     () => ({
       prepareToolbarOpen,
       openToolbarTranslation,
+      openSelectionTranslation,
     }),
-    [openToolbarTranslation, prepareToolbarOpen],
+    [openSelectionTranslation, openToolbarTranslation, prepareToolbarOpen],
   )
 
   return (

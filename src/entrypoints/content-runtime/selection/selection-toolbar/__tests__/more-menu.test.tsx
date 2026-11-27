@@ -58,6 +58,10 @@ afterEach(() => {
 async function renderMenu(edit?: (config: Config) => void) {
   const store = createStore()
   const config = structuredClone(DEFAULT_CONFIG)
+  // Every item on, as the menu lists only the enabled ones.
+  config.selectionToolbar.features.speak.enabled = true
+  config.selectionToolbar.builtInActions.sentenceAnalysis.enabled = true
+  config.selectionToolbar.builtInActions.improveWriting.enabled = true
   edit?.(config)
   await fakeBrowser.storage.local.set({ [CONFIG_STORAGE_KEY]: config })
   store.set(configAtom, config)

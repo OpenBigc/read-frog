@@ -83,7 +83,7 @@ describe("getSelectionToolbarItems", () => {
       speak: [false, false],
       "default-dictionary": [true, true],
       "default-sentence-analysis": [false, true],
-      "default-improve-writing": [true, true],
+      "default-improve-writing": [false, true],
       a: [false, true],
       b: [true, false],
     })
