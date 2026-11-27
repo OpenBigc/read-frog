@@ -22,7 +22,10 @@ export function getLanguageModelForConfig(config: LLMProviderConfig) {
       ...settings,
       name: "openai-compatible",
       baseURL: config.baseURL,
-      supportsStructuredOutputs: true,
+      // Structured output asks for `json_object`, not `json_schema`: many
+      // compatible endpoints (DeepSeek's among them) reject the latter. The
+      // schema goes in the custom action's prompt and is checked on the answer.
+      supportsStructuredOutputs: false,
     }).languageModel(modelId)
   }
   throw new ProviderSetupError("Unsupported provider")

@@ -32,7 +32,7 @@ describe("custom model adapters", () => {
       baseURL: "https://custom.example/v1",
       apiKey: "my-key",
       headers: { "X-Custom": "value" },
-      supportsStructuredOutputs: true,
+      supportsStructuredOutputs: false,
     })
     expect(languageModel).toHaveBeenCalledWith("my-model")
   })
